@@ -1,4 +1,6 @@
-const C='aigp-5977331b43',F=['./','index.html','manifest.webmanifest','icon-512.png'];
+const C='aigp-d035f55cfe',F=['./','index.html','manifest.webmanifest','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request))));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
+ e.respondWith(Promise.race([fetch(e.request).then(r=>{if(r.ok){const cl=r.clone();caches.open(C).then(c=>c.put(e.request,cl))}return r}),
+  new Promise((_,rj)=>setTimeout(rj,4000))]).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))))});
