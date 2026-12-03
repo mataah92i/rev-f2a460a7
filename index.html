@@ -10,11 +10,14 @@
 --fg:#eef0fb;--mut:#98a0c4;--ok:#34d399;--ko:#fb7185;--acc:#818cf8;--grad:linear-gradient(135deg,#6366f1 0%,#a855f7 55%,#ec4899 100%);
 --dI:#22d3ee;--dII:#a78bfa;--dIII:#f472b6;--dIV:#fbbf24;--dTransversal:#34d399;--r:20px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}
+html{-webkit-text-size-adjust:100%;background:var(--bg);overflow-x:hidden}
+body{overflow-x:hidden;max-width:100vw}
+#app{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.reader pre{overflow-x:auto;max-width:100%}.reader img{max-width:100%}.reader td,.reader th{overflow-wrap:normal;word-break:normal;min-width:110px}
 body{margin:0;min-height:100vh;color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
 background:radial-gradient(900px 500px at 10% -10%,rgba(99,102,241,.28),transparent 60%),radial-gradient(700px 500px at 110% 10%,rgba(236,72,153,.18),transparent 60%),var(--bg);background-attachment:fixed}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-#app{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 110px)}
+#app{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 150px)}
 .view{animation:in .35s cubic-bezier(.2,.8,.2,1)}@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 h1{font-size:1.9rem;line-height:1.15;margin:.2rem 0 .3rem;letter-spacing:-.02em}
 .sub{color:var(--mut);margin:0 0 1.2rem}
@@ -77,7 +80,7 @@ h1{font-size:1.9rem;line-height:1.15;margin:.2rem 0 .3rem;letter-spacing:-.02em}
 .flip{perspective:1400px;height:min(56vh,440px);margin:6px 0 16px;cursor:pointer}
 .flip .in{position:relative;width:100%;height:100%;transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
 .flip.on .in{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:26px;display:flex;flex-direction:column;justify-content:center;overflow:auto;border:1px solid var(--line)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;padding:26px 26px 44px;display:flex;flex-direction:column;overflow:auto;border:1px solid var(--line)}.face>div:first-child{margin:auto 0}
 .front{background:linear-gradient(160deg,rgba(99,102,241,.35),rgba(168,85,247,.18));font-size:1.35rem;font-weight:700;text-align:center;line-height:1.35}
 .back{background:linear-gradient(160deg,rgba(236,72,153,.22),rgba(99,102,241,.18));transform:rotateY(180deg);font-size:1.02rem;line-height:1.55}
 .face .hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:.75rem;color:var(--mut);font-weight:500}
@@ -100,6 +103,11 @@ h1{font-size:1.9rem;line-height:1.15;margin:.2rem 0 .3rem;letter-spacing:-.02em}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 14px;border-radius:18px;font-size:.7rem;color:var(--mut);font-weight:600;min-width:70px}
 .tabs button i{font-style:normal;font-size:1.3rem}.tabs button.on{background:var(--card2);color:#fff}
 .hide{display:none!important}
+.act.flow{position:static;padding:18px 0 0;background:none}
+.link{display:block;margin:14px auto 0;color:var(--mut);font-size:.85rem;text-decoration:underline;padding:8px}
+.miss summary::after{content:' ▾ voir pourquoi';color:var(--mut);font-weight:500;font-size:.8rem}
+.tip{color:var(--mut);font-size:.85rem;margin:-6px 0 12px}
+@media (max-width:560px){.hero{flex-direction:column;align-items:stretch}.hero .ring{margin:0 auto}.stats{width:100%}}
 .lang{padding:6px 11px;border-radius:12px;background:var(--card2);font-weight:800;font-size:.8rem;flex:none;border:1px solid var(--line)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:16px;background:var(--grad);font-weight:800;z-index:70;animation:toast 2.6s forwards;white-space:nowrap;box-shadow:0 12px 30px -8px rgba(168,85,247,.8)}
@@ -33666,15 +33674,16 @@ function home(){setTab('home');const all=qStats(Q),lv=level(XP),lo=need(lv),hi=n
  const known=Object.values(CARDS).filter(v=>v===1).length,totCards=D.decks.reduce((a,d)=>a+d.c.length,0),read=Object.keys(READ).length;
  const msg=all.done===0?'Lance ta première session : 10 questions, 5 minutes.':all.acc>=75?'Tu es au-dessus de l’objectif de 75 %. Continue comme ça.':all.done<100?`Encore ${100-all.done} questions à découvrir.`:'Toutes les questions faites : vise 90 % sur tes erreurs.';
  app.innerHTML=`<div class="view"><p class="sub" style="margin:0">${greet()}</p><h1>Objectif <span class="gtext">AIGP</span></h1><p class="sub">${msg}</p>
+ ${SES?`<button class="cta resume" style="margin:0" data-a="resume"><span>Reprendre ${SES.mode==='exam'?'l’examen blanc':'ta session'}<small>Question ${SES.i+1} sur ${SES.qs.length}</small></span><span class="go">▶</span></button><button class="link" style="margin:2px auto 10px" data-a="drop">Abandonner cette session</button>`:''}
+ <button class="cta" style="margin:0 0 14px" data-a="quick"><span>⚡ Session éclair<small>10 questions · environ 5 min</small></span><span class="go">→</span></button>
  <div class="card hero">${ring(all.done,118,12,all.done,'/ 100 faites')}<div class="stats">
   <div class="stat"><b>${all.done?all.acc+' %':'–'}</b><span>précision</span></div><div class="stat"><b>${st} 🔥</b><span>jour${st>1?'s':''} de suite</span></div>
   <div class="stat"><b>${known}</b><span>cartes sues sur ${totCards}</span></div><div class="stat"><b>${read}/${D.docs.length}</b><span>fiches lues</span></div></div></div>
  <div class="card lvl"><div class="row"><span><b style="color:var(--fg)">Niveau ${lv}</b> · ${title(lv)}</span><span>${XP} XP · encore ${hi-XP}</span></div>${bar(Math.round(100*(XP-lo)/(hi-lo)))}</div>
- ${SES?`<button class="cta resume" data-a="resume"><span>Reprendre ${SES.mode==='exam'?'l’examen blanc':'ta session'}<small>Question ${SES.i+1} sur ${SES.qs.length}</small></span><span class="go">▶</span></button>`:''}
- <button class="cta" data-a="quick"><span>⚡ Session éclair<small>10 questions · environ 5 min</small></span><span class="go">→</span></button>
  <div class="sec">Ta maîtrise par domaine</div>
  ${DOMS.map(([d,n,p])=>{const s=qStats(Q.filter(q=>q.d===d));return `<button class="card dom" data-a="dom" data-d="${d}"><span class="dot" style="background:var(--d${d})">${d==='Transversal'?'T':d}</span>
   <span class="info"><b>${n}</b><span>${p} · ${s.done}/${s.tot} faites</span>${bar(Math.round(100*s.done/s.tot),'var(--d'+d+')')}</span><span class="pct" style="color:${s.done?(s.acc>=75?'var(--ok)':s.acc>=55?'#fbbf24':'var(--ko)'):'var(--mut)'}">${s.done?s.acc+'%':'–'}</span></button>`}).join('')}
+ <button class="link" data-a="reset">Remettre toute ma progression à zéro</button>
  </div>`;animate()}
 
 /* ---------- QUIZ : choix ---------- */
@@ -33696,15 +33705,16 @@ function play(){setTab(null);clearInterval(tick);const q=QN[SES.qs[SES.i]],t=T(q
  app.innerHTML=`<div class="view"><div class="top"><button class="x" data-a="quit">✕</button>${bar(Math.round(100*SES.i/SES.qs.length))}<span class="cnt">${SES.i+1}/${SES.qs.length}</span>
  ${exam?`<span class="timer" id="tm"></span>`:`<span class="combo" id="cb">🔥 ${SES.combo}</span>`}${langBtn()}</div>
  <div class="card qcard" id="qc"><div class="meta">${dbadge(q.d)}<span class="badge">${t.kind||q.kind}</span>${q.k>1?`<span class="badge" style="background:#f59e0b;color:#1a1200">${q.k} ${tr('n')}</span>`:''}<span class="badge">Q${q.n}</span></div>
- <div class="stem">${t.s}</div>${Object.entries(t.o).map(([L,t])=>`<button class="opt${exam&&sel.includes(L)?' sel':''}" data-o="${L}"><span class="L">${L}</span><span>${t}</span></button>`).join('')}<div id="fb"></div></div></div>
- <div class="act"><div class="in" id="act"></div></div>`;
+ <div class="stem">${t.s}</div>${q.k>1?`<p class="tip">${LANG==='en'?'Select exactly '+q.k+' answers, then validate.':'Choisis exactement '+q.k+' réponses, puis valide.'}</p>`:''}${Object.entries(t.o).map(([L,t])=>`<button class="opt${exam&&sel.includes(L)?' sel':''}" data-o="${L}"><span class="L">${L}</span><span>${t}</span></button>`).join('')}<div id="fb"></div></div>
+ <div class="act flow"><div class="in" id="act"></div></div></div>`;
  if(!exam&&SES.ans[q.n]){sel=SES.ans[q.n].slice();reveal(q,S[q.n]?S[q.n].ok:false,true)}else{sel=exam?sel:[]}
  actions();animate();
- if(exam){const tm=$('#tm'),f=()=>{const l=Math.max(0,SES.left-Math.floor((Date.now()-SES.t0)/1000));tm.textContent=`${Math.floor(l/3600)}:${String(Math.floor(l%3600/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`;if(l<=0){clearInterval(tick);finish()}};f();tick=setInterval(f,1000)}}
+ if(exam){const tm=$('#tm');let last=Date.now();const f=()=>{const now=Date.now(),dt=Math.min(2,(now-last)/1000);last=now;SES.left=Math.max(0,SES.left-dt);SES.spent=(SES.spent||0)+dt;if(Math.floor(SES.left)%10===0)sv('aigp-session',SES);const l=Math.floor(SES.left);tm.textContent=`${Math.floor(l/3600)}:${String(Math.floor(l%3600/60)).padStart(2,'0')}:${String(l%60).padStart(2,'0')}`;if(l<=0){clearInterval(tick);finish()}};f();tick=setInterval(f,1000)}}
 function actions(){const q=QN[SES.qs[SES.i]],a=$('#act'),exam=SES.mode==='exam',last=SES.i===SES.qs.length-1;
  if(exam){a.innerHTML=`${SES.i>0?'<button class="btn ghost" data-a="prev">←</button>':''}<button class="btn" data-a="next" ${sel.length===q.k?'':'disabled'}>${last?'Terminer l’examen':'Suivante'}</button>${sel.length!==q.k?'<button class="btn ghost" data-a="skip">Passer</button>':''}`;return}
- if(answered){a.innerHTML=`<button class="btn" data-a="next">${last?'Voir mon score 🏁':'Question suivante →'}</button>`;return}
- a.innerHTML=q.k>1?`<button class="btn" data-a="check" ${sel.length===q.k?'':'disabled'}>Valider (${sel.length}/${q.k})</button>`:`<button class="btn ghost" style="flex:1" disabled>Touche une réponse</button>`}
+ const pv=SES.i>0?'<button class="btn ghost" style="flex:.3" data-a="prev">←</button>':'';
+ if(answered){a.innerHTML=`${pv}<button class="btn" data-a="next">${last?'Voir mon score 🏁':'Question suivante →'}</button>`;return}
+ a.innerHTML=q.k>1?`<button class="btn" data-a="check" ${sel.length===q.k?'':'disabled'}>Valider (${sel.length}/${q.k})</button>`:`${pv}<button class="btn ghost" style="flex:1" disabled>Touche une réponse</button>`}
 function choose(L){if(answered)return;const q=QN[SES.qs[SES.i]];
  if(q.k===1)sel=[L];else sel=sel.includes(L)?sel.filter(x=>x!==L):sel.length<q.k?[...sel,L]:sel;
  document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',sel.includes(o.dataset.o)));
@@ -33714,7 +33724,7 @@ function reveal(q,ok,silent){answered=true;
  document.querySelectorAll('.opt').forEach(o=>{const L=o.dataset.o;o.disabled=true;o.classList.remove('sel');if(q.a.includes(L))o.classList.add('good');else if(sel.includes(L))o.classList.add('bad');else o.classList.add('dim')});
  const t=T(q);$('#fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><h3>${ok?tr('ok')[Math.random()*4|0]:tr('ko')+' · '+tr('ans')+' '+q.a.join(', ')}</h3>
  <p><b>${tr('why')} :</b> ${t.w}</p><p><b>⚠️ ${tr('trap')} :</b> ${t.tr}</p><p class="src">${q.src}</p></div>`;
- if(!silent)setTimeout(()=>$('#fb')?.scrollIntoView({behavior:'smooth',block:'nearest'}),120)}
+ if(!silent)setTimeout(()=>{const a=$('#act');if(a)a.scrollIntoView({behavior:'smooth',block:'end'})},150)}
 function check(){const q=QN[SES.qs[SES.i]],ok=sel.slice().sort().join()===q.a.slice().sort().join();
  S[q.n]={p:sel.slice(),ok};sv('aigp-qcm-v1',S);SES.ans[q.n]=sel.slice();reveal(q,ok);
  let gain;if(ok){SES.combo++;SES.max=Math.max(SES.max,SES.combo);gain=10+2*Math.min(SES.combo-1,5);$('#qc').classList.add('glow');
@@ -33731,9 +33741,10 @@ function finish(){clearInterval(tick);const exam=SES.mode==='exam';let ok=0;cons
  const tot=SES.qs.length,pct=Math.round(100*ok/tot),r=SES;SES=null;localStorage.removeItem('aigp-session');setTab(null);
  const msg=pct>=90?'Monstrueux. Tu es prêt. 🏆':pct>=75?'Au-dessus de l’objectif. Solide ! 💪':pct>=55?'Pas mal ! Revois les pièges ci-dessous. 📈':'Chaque erreur corrigée maintenant = un point le jour J. 🧠';
  app.innerHTML=`<div class="view"><div class="card res">${ring(pct,170,14,pct+'%',ok+' / '+tot)}<h1 style="margin-top:12px">${msg}</h1>
- <div class="stats" style="margin-top:14px"><div class="stat"><b>+${r.xp}</b><span>XP gagnés</span></div><div class="stat"><b>${exam?Math.max(1,Math.round((Date.now()-r.t0)/60000))+' min':'🔥 '+r.max}</b><span>${exam?'durée':'meilleure série'}</span></div></div></div>
+ <div class="stats" style="margin-top:14px"><div class="stat"><b>+${r.xp}</b><span>XP gagnés</span></div><div class="stat"><b>${exam?Math.max(1,Math.round((r.spent||0)/60))+' min':'🔥 '+r.max}</b><span>${exam?'durée':'meilleure série'}</span></div></div></div>
+ <div class="act flow"><div class="in">${miss.length?`<button class="btn ghost" data-a="redo" data-q="${miss.map(m=>m[0].n).join(',')}" style="flex:1">🔁 Refaire mes erreurs</button>`:''}<button class="btn" data-a="home">Accueil</button></div></div>
  ${miss.length?`<div class="sec">À retenir (${miss.length})</div>${miss.map(([q,p])=>`<details class="card miss"><summary><span class="badge" style="background:var(--d${q.d});color:#0a0e1c">Q${q.n}</span> Bonne réponse <b style="color:var(--ok)">${q.a.join(', ')}</b>${p.length?` · toi <b style="color:var(--ko)">${p.join(', ')}</b>`:' · sans réponse'}</summary><div class="q">${T(q).s}</div><p><b>${tr('why')} :</b> ${T(q).w}</p><p><b>⚠️ ${tr('trap')} :</b> ${T(q).tr}</p></details>`).join('')}`:''}
- </div><div class="act"><div class="in">${miss.length?`<button class="btn ghost" data-a="redo" data-q="${miss.map(m=>m[0].n).join(',')}" style="flex:1">🔁 Refaire mes erreurs</button>`:''}<button class="btn" data-a="home">Continuer</button></div></div>`;
+ ${miss.length?'<div class="act flow"><div class="in"><button class="btn" data-a="home">Retour à l’accueil</button></div></div>':''}</div>`;
  animate();if(pct>=75)setTimeout(()=>confetti(220),300)}
 
 /* ---------- CARTES ---------- */
@@ -33744,20 +33755,20 @@ function startDeck(id){deck=D.decks.find(d=>d.id===id);const idx=deck.c.map((_,i
  queue=[...shuffle(idx.filter(i=>st(i)===0)),...shuffle(idx.filter(i=>st(i)===undefined)),...shuffle(idx.filter(i=>st(i)===1))].slice(0,20);ci=0;cstat={ok:0,ko:0};showCard()}
 function showCard(){setTab(null);if(ci>=queue.length)return deckDone();const c=deck.c[queue[ci]];
  app.innerHTML=`<div class="view"><div class="top"><button class="x" data-a="cards">✕</button>${bar(Math.round(100*ci/queue.length))}<span class="cnt">${ci+1}/${queue.length}</span></div>
- <div class="flip" id="fl"><div class="in"><div class="face front"><div>${c[0]}</div><div class="hint">${deck.e} ${deck.n} · touche pour retourner</div></div><div class="face back"><div>${c[1]}</div></div></div></div></div>
- <div class="act"><div class="in" id="act"><button class="btn ghost" style="flex:1" data-a="flip">Retourner la carte</button></div></div>`;animate()}
+ <div class="flip" id="fl"><div class="in"><div class="face front"><div>${c[0]}</div><div class="hint">${deck.e} ${deck.n} · touche pour retourner</div></div><div class="face back"><div>${c[1]}</div></div></div></div>
+ <div class="act flow" style="padding-top:0"><div class="in" id="act"><button class="btn ghost" style="flex:1" data-a="flip">Retourner la carte</button></div></div></div>`;animate()}
 function flip(){const f=$('#fl');if(!f)return;f.classList.toggle('on');if(f.classList.contains('on'))$('#act').innerHTML=`<button class="btn ko" data-a="know" data-k="0">😕 À revoir</button><button class="btn ok" data-a="know" data-k="1">✅ Je savais</button>`}
 function know(k){CARDS[deck.id+':'+queue[ci]]=k;sv('aigp-cards',CARDS);k?cstat.ok++:cstat.ko++;addXP(k?3:1);floatXP(k?'+3 XP':'+1 XP',k?'#34d399':'#fda4af');ci++;showCard()}
 function deckDone(){const known=deck.c.filter((_,i)=>CARDS[deck.id+':'+i]===1).length;if(cstat.ok>=queue.length*.8)setTimeout(()=>confetti(160),200);
- app.innerHTML=`<div class="view"><div class="card res"><div class="big">${deck.e}</div><h1>Paquet terminé !</h1><p class="sub">${cstat.ok} sues · ${cstat.ko} à revoir · ${known}/${deck.c.length} maîtrisées au total</p>${bar(Math.round(100*known/deck.c.length))}</div></div>
- <div class="act"><div class="in"><button class="btn ghost" style="flex:1" data-a="cards">Paquets</button><button class="btn" data-a="deck" data-d="${deck.id}">Encore 20 cartes</button></div></div>`;animate()}
+ app.innerHTML=`<div class="view"><div class="card res"><div class="big">${deck.e}</div><h1>Paquet terminé !</h1><p class="sub">${cstat.ok} sues · ${cstat.ko} à revoir · ${known}/${deck.c.length} maîtrisées au total</p>${bar(Math.round(100*known/deck.c.length))}</div>
+ <div class="act flow"><div class="in"><button class="btn ghost" style="flex:1" data-a="cards">Paquets</button><button class="btn" data-a="deck" data-d="${deck.id}">Encore 20 cartes</button></div></div></div>`;animate()}
 
 /* ---------- FICHES ---------- */
 function fiches(){setTab('fiches');let g0='';app.innerHTML=`<div class="view"><h1>Fiches</h1><p class="sub">${Object.keys(READ).length}/${D.docs.length} lues · +25 XP par fiche terminée</p>
  ${D.docs.map(d=>{const h=d.g!==g0?`<div class="sec">${d.e} ${d.g}</div>`:'';g0=d.g;return h+`<button class="card doc-item${READ[d.id]?' read':''}" data-a="doc" data-d="${d.id}"><span>${d.t}</span><span class="chk">${READ[d.id]?'✓':''}</span></button>`}).join('')}</div>`}
 function doc(id){setTab(null);const i=D.docs.findIndex(d=>d.id===id),d=D.docs[i],nx=D.docs[i+1];
  app.innerHTML=`<div class="view"><div class="top"><button class="x" data-a="fiches">←</button><span class="sub" style="margin:0;flex:1">${d.e} ${d.g}</span></div><article class="reader">${document.getElementById('doc-'+id).innerHTML}</article></div>
- <div class="act"><div class="in">${READ[id]?'':`<button class="btn" data-a="read" data-d="${id}">✓ Terminée · +25 XP</button>`}${nx?`<button class="btn ghost" style="flex:${READ[id]?1:.5}" data-a="doc" data-d="${nx.id}">Suivante →</button>`:''}</div></div>`}
+ <div class="act"><div class="in"><button class="btn ghost" style="flex:.45" data-a="fiches">← Liste</button>${READ[id]?'':`<button class="btn" data-a="read" data-d="${id}">✓ Lue · +25 XP</button>`}${nx?`<button class="btn ghost" style="flex:${READ[id]?1:.45}" data-a="doc" data-d="${nx.id}">Suivante →</button>`:''}</div></div>`}
 addEventListener('scroll',()=>{if(!$('.reader'))return;const h=document.documentElement;$('.rp').style.width=Math.min(100,100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%'},{passive:true});
 
 /* ---------- CONFETTIS ---------- */
@@ -33770,7 +33781,10 @@ function loop(){const k=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);pa
  raf=parts.length?requestAnimationFrame(loop):0}
 
 /* ---------- ÉVÉNEMENTS ---------- */
-const ACT={lang:()=>{LANG=LANG==='en'?'fr':'en';sv('aigp-lang',LANG);if(SES&&$('#qc')){const keep=answered;play()}else quizMenu()},home,quiz:quizMenu,cards:cardsMenu,fiches,resume:play,
+const ACT={drop:()=>{SES=null;localStorage.removeItem('aigp-session');home()},
+ reset:b=>{if(!b.dataset.c){b.dataset.c=1;b.textContent='Touche encore pour confirmer : tout sera effacé';b.style.color='var(--ko)';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Remettre toute ma progression à zéro';b.style.color=''}},4000);return}
+  ['aigp-qcm-v1','aigp-xp','aigp-days','aigp-cards','aigp-read','aigp-session'].forEach(k=>localStorage.removeItem(k));location.reload()},
+ lang:()=>{LANG=LANG==='en'?'fr':'en';sv('aigp-lang',LANG);if(SES&&$('#qc')){const keep=answered;play()}else quizMenu()},home,quiz:quizMenu,cards:cardsMenu,fiches,resume:play,
  quick:()=>start('train',pickQuick()),errors:()=>start('train',shuffle(Q.filter(q=>S[q.n]&&!S[q.n].ok)).map(q=>q.n)),
  todo:()=>start('train',shuffle(Q.filter(q=>!S[q.n])).map(q=>q.n)),all:()=>start('train',shuffle(Q).map(q=>q.n)),
  exam:()=>start('exam',shuffle(Q).map(q=>q.n)),
@@ -33778,7 +33792,7 @@ const ACT={lang:()=>{LANG=LANG==='en'?'fr':'en';sv('aigp-lang',LANG);if(SES&&$('
  redo:b=>start('train',shuffle(b.dataset.q.split(',').map(Number))),
  quit:()=>{clearInterval(tick);home()},check,next:()=>next(false),skip:()=>next(true),prev:()=>{SES.i--;sv('aigp-session',SES);play()},
  deck:b=>startDeck(b.dataset.d),flip,know:b=>know(+b.dataset.k),doc:b=>doc(b.dataset.d),
- read:b=>{READ[b.dataset.d]=1;sv('aigp-read',READ);addXP(25);floatXP('+25 XP','#c4b5fd');const nx=b.nextElementSibling;b.remove();if(nx)nx.style.flex=1;if(Object.keys(READ).length%5===0)confetti(120)}};
+ read:b=>{READ[b.dataset.d]=1;sv('aigp-read',READ);addXP(25);floatXP('+25 XP','#c4b5fd');const nx=b.nextElementSibling;b.remove();if(nx)nx.style.flex=1;toast('Fiche lue ✓');if(Object.keys(READ).length%5===0)confetti(120)}};
 document.addEventListener('click',e=>{const o=e.target.closest('.opt');if(o){if(!o.disabled)choose(o.dataset.o);return}
  if(e.target.closest('#fl'))return flip();
  const b=e.target.closest('[data-a],[data-v]');if(!b)return;const f=ACT[b.dataset.a||b.dataset.v];if(f)f(b)});

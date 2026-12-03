@@ -1,4 +1,4 @@
-const C='aigp-d035f55cfe',F=['./','index.html','manifest.webmanifest','icon-512.png'];
+const C='aigp-8b9219c8b3',F=['./','index.html','manifest.webmanifest','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
